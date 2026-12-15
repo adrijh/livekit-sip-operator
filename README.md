@@ -28,7 +28,7 @@ Instead of managing SIP resources through the LiveKit API or CLI, this operator 
 ```bash
 helm install livekit-sip-operator \
   oci://registry-1.docker.io/adrianjh/livekit-sip-operator \
-  --version 0.0.1 \
+  --version 0.0.7 \
   --namespace livekit-sip-operator-system --create-namespace
 ```
 
