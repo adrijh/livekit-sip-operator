@@ -47,6 +47,10 @@ type SIPTrunkConfigSpec struct {
 	// +optional
 	KrispEnabled bool `json:"krispEnabled,omitempty"`
 
+	// How SIP headers should be mapped to attributes.
+	// +optional
+	IncludeHeaders SIPHeaderOptions `json:"includeHeaders,omitempty"`
+
 	// Media encryption mode.
 	// +optional
 	MediaEncryption SIPMediaEncryption `json:"mediaEncryption,omitempty"`

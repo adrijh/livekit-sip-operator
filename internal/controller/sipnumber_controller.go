@@ -42,6 +42,7 @@ type resolvedNumberConfig struct {
 	authSecretRef    *sipv1alpha1.SecretReference
 	allowedAddresses []string
 	krispEnabled     bool
+	includeHeaders   sipv1alpha1.SIPHeaderOptions
 	mediaEncryption  sipv1alpha1.SIPMediaEncryption
 	ringingTimeout   *metav1.Duration
 	maxCallDuration  *metav1.Duration
@@ -167,6 +168,7 @@ func (r *SIPNumberReconciler) resolveConfig(
 		cfg.authSecretRef = trunkConfig.Spec.AuthSecretRef
 		cfg.allowedAddresses = trunkConfig.Spec.AllowedAddresses
 		cfg.krispEnabled = trunkConfig.Spec.KrispEnabled
+		cfg.includeHeaders = trunkConfig.Spec.IncludeHeaders
 		cfg.mediaEncryption = trunkConfig.Spec.MediaEncryption
 		cfg.ringingTimeout = trunkConfig.Spec.RingingTimeout
 		cfg.maxCallDuration = trunkConfig.Spec.MaxCallDuration
@@ -184,6 +186,9 @@ func (r *SIPNumberReconciler) resolveConfig(
 	}
 	if number.Spec.KrispEnabled != nil {
 		cfg.krispEnabled = *number.Spec.KrispEnabled
+	}
+	if number.Spec.IncludeHeaders != "" {
+		cfg.includeHeaders = number.Spec.IncludeHeaders
 	}
 	if number.Spec.MediaEncryption != "" {
 		cfg.mediaEncryption = number.Spec.MediaEncryption
@@ -242,6 +247,7 @@ func (r *SIPNumberReconciler) reconcileInboundTrunk(
 			AllowedAddresses: cfg.allowedAddresses,
 			AuthSecretRef:    cfg.authSecretRef,
 			KrispEnabled:     cfg.krispEnabled,
+			IncludeHeaders:   cfg.includeHeaders,
 			MediaEncryption:  cfg.mediaEncryption,
 			RingingTimeout:   cfg.ringingTimeout,
 			MaxCallDuration:  cfg.maxCallDuration,

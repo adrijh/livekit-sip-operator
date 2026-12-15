@@ -578,7 +578,7 @@ func (r *SIPDispatchRuleReconciler) resolveAzureConfig(
 	case cfg.AccountNameRef == nil && cfg.AccountKeyRef == nil:
 		return nil, nil
 	case cfg.AccountNameRef == nil || cfg.AccountKeyRef == nil:
-		return nil, fmt.Errorf("Azure: accountNameRef and accountKeyRef must be set together, or both omitted")
+		return nil, fmt.Errorf("azure: accountNameRef and accountKeyRef must be set together, or both omitted")
 	}
 
 	accountName, err := r.resolveSecretKey(ctx, namespace, *cfg.AccountNameRef, "account_name")
