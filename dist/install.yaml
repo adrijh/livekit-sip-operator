@@ -1174,6 +1174,15 @@ spec:
                 required:
                 - name
                 type: object
+              includeHeaders:
+                description: |-
+                  How SIP headers should be mapped to attributes.
+                  Overrides the value from trunkConfigRef if set.
+                enum:
+                - none
+                - all
+                - x-headers
+                type: string
               krispEnabled:
                 description: |-
                   Enable Krisp noise cancellation for the caller.
@@ -1617,6 +1626,13 @@ spec:
                 required:
                 - name
                 type: object
+              includeHeaders:
+                description: How SIP headers should be mapped to attributes.
+                enum:
+                - none
+                - all
+                - x-headers
+                type: string
               krispEnabled:
                 description: Enable Krisp noise cancellation for the caller.
                 type: boolean

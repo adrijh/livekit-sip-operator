@@ -57,6 +57,11 @@ type SIPNumberSpec struct {
 	// +optional
 	KrispEnabled *bool `json:"krispEnabled,omitempty"`
 
+	// How SIP headers should be mapped to attributes.
+	// Overrides the value from trunkConfigRef if set.
+	// +optional
+	IncludeHeaders SIPHeaderOptions `json:"includeHeaders,omitempty"`
+
 	// Media encryption mode.
 	// Overrides the value from trunkConfigRef if set.
 	// +optional

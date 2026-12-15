@@ -87,4 +87,66 @@ var _ = Describe("SIPNumber Controller", func() {
 			// Example: If you expect a certain status condition after reconciliation, verify it here.
 		})
 	})
+
+	Context("When resolving includeHeaders", func() {
+		ctx := context.Background()
+		const configName = "headers-config"
+
+		reconcileAndGetChild := func(name string) *sipv1alpha1.SIPInboundTrunk {
+			reconciler := &SIPNumberReconciler{Client: k8sClient, Scheme: k8sClient.Scheme()}
+			key := types.NamespacedName{Name: name, Namespace: "default"}
+			_, err := reconciler.Reconcile(ctx, reconcile.Request{NamespacedName: key})
+			Expect(err).NotTo(HaveOccurred())
+			child := &sipv1alpha1.SIPInboundTrunk{}
+			Expect(k8sClient.Get(ctx, key, child)).To(Succeed())
+			return child
+		}
+
+		newNumber := func(name string, includeHeaders sipv1alpha1.SIPHeaderOptions) *sipv1alpha1.SIPNumber {
+			return &sipv1alpha1.SIPNumber{
+				ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: "default"},
+				Spec: sipv1alpha1.SIPNumberSpec{
+					TrunkConfigRef: &sipv1alpha1.SIPTrunkConfigReference{Name: configName},
+					Number:         "+15550000000",
+					IncludeHeaders: includeHeaders,
+				},
+			}
+		}
+
+		BeforeEach(func() {
+			cfg := &sipv1alpha1.SIPTrunkConfig{
+				ObjectMeta: metav1.ObjectMeta{Name: configName, Namespace: "default"},
+				Spec: sipv1alpha1.SIPTrunkConfigSpec{
+					LivekitRef: sipv1alpha1.LivekitReference{
+						Service:    "livekit-server",
+						SecretName: "livekit-credentials",
+					},
+					IncludeHeaders: sipv1alpha1.SIPHeaderOptionsAll,
+				},
+			}
+			Expect(k8sClient.Create(ctx, cfg)).To(Succeed())
+		})
+
+		AfterEach(func() {
+			cfg := &sipv1alpha1.SIPTrunkConfig{}
+			Expect(k8sClient.Get(ctx, types.NamespacedName{Name: configName, Namespace: "default"}, cfg)).To(Succeed())
+			Expect(k8sClient.Delete(ctx, cfg)).To(Succeed())
+		})
+
+		It("inherits includeHeaders from the SIPTrunkConfig", func() {
+			number := newNumber("headers-inherit", "")
+			Expect(k8sClient.Create(ctx, number)).To(Succeed())
+			DeferCleanup(k8sClient.Delete, ctx, number)
+
+			Expect(reconcileAndGetChild(number.Name).Spec.IncludeHeaders).To(Equal(sipv1alpha1.SIPHeaderOptionsAll))
+		})
+
+		It("lets the SIPNumber override includeHeaders", func() {
+			number := newNumber("headers-override", sipv1alpha1.SIPHeaderOptionsXHeaders)
+			Expect(k8sClient.Create(ctx, number)).To(Succeed())
+			DeferCleanup(k8sClient.Delete, ctx, number)
+
+			Expect(reconcileAndGetChild(number.Name).Spec.IncludeHeaders).To(Equal(sipv1alpha1.SIPHeaderOptionsXHeaders))
+		})
+	})
 })
