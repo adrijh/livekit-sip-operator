@@ -2,8 +2,8 @@ apiVersion: v2
 name: livekit-sip-operator
 description: A Kubernetes operator for managing LiveKit SIP trunks and dispatch rules
 type: application
-version: 0.0.6
-appVersion: "0.0.6"
+version: 0.0.7
+appVersion: "0.0.7"
 keywords:
   - livekit
   - sip
